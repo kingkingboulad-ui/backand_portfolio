@@ -1,23 +1,24 @@
-
-
-
 const mysql = require('mysql2');
+const config = require('../config');
+const logger = require('../utils/logger');
 
 const db = mysql.createPool({
-    host: 'localhost',
-    user: 'root',
-    password: "",
-    database: 'my_portfiolio',
-
+  host: config.db.host,
+  user: config.db.user,
+  password: config.db.password,
+  database: config.db.database,
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0,
 });
-
 
 db.getConnection((err, connection) => {
-    if (err) console.error("Error connecting to the database:" + err.message);
-     else console.log("Successfully connected to the MySQL database!");connection.release();
-
+  if (err) {
+    logger.error('Database connection failed:', err.message);
+    return;
+  }
+  logger.info('Successfully connected to MySQL database');
+  connection.release();
 });
-
-
 
 module.exports = db.promise();

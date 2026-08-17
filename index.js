@@ -1,74 +1,82 @@
+require('dotenv').config();
+
 const express = require('express');
-const app = express();
 const cors = require('cors');
-const http = require("http");
-const multer = require('multer');
+const http = require('http');
+const path = require('path');
+const helmet = require('helmet');
 
-const path = require('path')
+const config = require('./config');
+const logger = require('./utils/logger');
+const errorHandler = require('./middleware/errorHandler');
+const { apiLimiter } = require('./middleware/rateLimiter');
 
+const authRouter = require('./router/auth.router');
+const contactRouter = require('./router/contact.router');
+const categoryRouter = require('./router/addcategory.router');
+const projectRouter = require('./router/project.router');
+const viewRouter = require('./router/view.router');
+const settingsRouter = require('./router/settings.router');
 
-
-const db = require('./db/connectiondb');
-const conatctrouter = require('./router/contact.router');
-
-const categories = require('./router/addcategory.router');
-const project = require('./router/project.router');
-
-const view = require('./router/view.router');
-
-
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-
-
-app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-
-
-
-
+const app = express();
 const server = http.createServer(app);
 
-
-
-
-
-const io = require("socket.io")(server, {
-    cors: {
-        origin: "http://localhost:3000",
-        methods: ["GET", "POST"]
-    }
+// Socket.IO
+const io = require('socket.io')(server, {
+  cors: {
+    origin: config.corsOrigin,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
+  },
 });
 
+io.on('connection', (socket) => {
+  logger.info(`Socket connected: ${socket.id}`);
 
+  socket.on('join_admin', () => {
+    socket.join('admin_room');
+    logger.info(`Socket ${socket.id} joined admin_room`);
+  });
 
+  socket.on('new_contact', (data) => {
+    io.to('admin_room').emit('admin_notification', data);
+  });
 
-
-io.on("connection", (socket) => {
-    socket.on("join_admin", () => {
-        socket.join("admin_room");
-    });
-
-    socket.on("new_contact", (data) => {
-        io.to("admin_room").emit("admin_notification", data);
-    });
+  socket.on('disconnect', () => {
+    logger.info(`Socket disconnected: ${socket.id}`);
+  });
 });
 
+// Middleware
+app.use(helmet({ crossOriginResourcePolicy: false }));
+app.use(cors({ origin: config.corsOrigin, credentials: true }));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true }));
 
+// Static files
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
+// Rate limiting
+app.use('/api', apiLimiter);
 
+// Routes
+app.use('/api', authRouter);
+app.use('/api', contactRouter);
+app.use('/api', categoryRouter);
+app.use('/api', projectRouter);
+app.use('/api', viewRouter);
+app.use('/api/settings', settingsRouter);
 
-
-app.use('/api', conatctrouter);
-app.use('/api', categories);
-app.use("/api",project);
-app.use('/api',view)
-
-
-
-
-
-const PORT = 3001;
-server.listen(PORT, () => {
-    console.log(`Server is listening on port ${PORT}`);
+// Health check
+app.get('/api/health', (req, res) => {
+  res.json({ success: true, message: 'Server is running', timestamp: new Date().toISOString() });
 });
+
+// Error handling
+app.use(errorHandler);
+
+// Start server
+server.listen(config.port, () => {
+  logger.info(`Server running on port ${config.port}`);
+});
+
+module.exports = { app, server, io };

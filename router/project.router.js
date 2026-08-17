@@ -1,27 +1,40 @@
 const express = require('express');
 const router = express.Router();
-const projectcontroller = require('../controller/projectcontroller')
+const projectController = require('../controller/projectController');
+const { authenticateAdmin } = require('../middleware/auth');
+const validate = require('../middleware/validate');
+const { createProjectSchema } = require('../validations/project.validation');
 const multer = require('multer');
 const path = require('path');
 
 const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        cb(null, 'uploads/'); // تأكد من إنشاء مجلد باسم uploads يدويًا
-    },
-    filename: (req, file, cb) => {
-        // تسمية الملف: التاريخ + الاسم الأصلي
-        cb(null, Date.now() + path.extname(file.originalname));
-    }
+  destination: (req, file, cb) => {
+    cb(null, 'uploads/');
+  },
+  filename: (req, file, cb) => {
+    cb(null, `${Date.now()}${path.extname(file.originalname)}`);
+  },
 });
 
-const upload = multer({ storage: storage });
+const fileFilter = (req, file, cb) => {
+  const allowed = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+  if (allowed.includes(file.mimetype)) {
+    cb(null, true);
+  } else {
+    cb(new Error('Only image files are allowed (jpg, png, gif, webp)'), false);
+  }
+};
 
-router.post('/project',upload.single('image'), projectcontroller.saveproject)
+const upload = multer({
+  storage,
+  fileFilter,
+  limits: { fileSize: 5 * 1024 * 1024 },
+});
 
-router.get('/project', projectcontroller.getproject)
-router.delete('/project/:id', projectcontroller.deleteProject)
-
-
-
+router.get('/project', projectController.getProjects);
+router.get('/project/:id', projectController.getProjectById);
+router.post('/project', authenticateAdmin, upload.single('image'), projectController.saveProject);
+router.put('/project/:id', authenticateAdmin, upload.single('image'), projectController.updateProject);
+router.delete('/project/:id', authenticateAdmin, projectController.deleteProject);
 
 module.exports = router;

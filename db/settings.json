@@ -1,0 +1,34 @@
+{
+  "hero": {
+    "badge": "متاح لمشاريع جديدة",
+    "titleLine1": "أصمم وأبني",
+    "titleLine2": "تجارب رقمية مذهلة",
+    "subtitle": "مطور Full-Stack متخصص في تحويل الأفكار المعقدة إلى تطبيقات ويب بسيطة، سريعة، وذات واجهات مستخدم احترافية.",
+    "projectsCount": "+3",
+    "yearsCount": "+1",
+    "satisfaction": "100%"
+  },
+  "about": {
+    "name": "عبد الرزاق بولاد",
+    "location": "لبنان",
+    "specialty": "Full-Stack Developer",
+    "languages": "العربية، الفرنسية، الإنجليزية",
+    "email": "bouladabedlrazak@gmail.com",
+    "status": "متاح للعمل الحر",
+    "bio1": "مطور Full-Stack شغوف ببناء تجارب ويب استثنائية. أجمع بين الإبداع في التصميم والدقة في البرمجة لتقديم حلول رقمية متكاملة تحقق أهداف الأعمال.",
+    "bio2": "أؤمن بأن التصميم الجيد ليس مجرد مظهر جميل، بل تجربة مستخدم سلسة تحقق أهداف المشروع وتفوق توقعات العملاء. أسعى دائماً لمواكبة أحدث التقنيات وأفضل الممارسات في领域.",
+    "yearsExperience": "+1",
+    "projectsCompleted": "+3",
+    "coffeeCups": "+500",
+    "workingHours": "+1000",
+    "completionRate": "100%"
+  },
+  "contact": {
+    "email": "bouladabedlrazak@gmail.com",
+    "phone": "76986611",
+    "location": "لبنان",
+    "github": "#",
+    "linkedin": "#",
+    "twitter": "#"
+  }
+}

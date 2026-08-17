@@ -1,11 +1,9 @@
 const express = require('express');
 const router = express.Router();
-const viewcontroller = require('../controller/viewscontrollers');
+const viewController = require('../controller/viewsController');
 
-
-router.get('/stats', viewcontroller.getStats);
-router.get('/latest-projects', viewcontroller.getLatestProjects);
-
-router.post('/increment-visits', viewcontroller.incrementSiteVisits);
+router.get('/stats', viewController.getStats);
+router.get('/latest-projects', viewController.getLatestProjects);
+router.post('/increment-visits', viewController.incrementSiteVisits);
 
 module.exports = router;
